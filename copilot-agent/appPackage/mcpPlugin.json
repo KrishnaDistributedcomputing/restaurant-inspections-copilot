@@ -3,8 +3,8 @@
   "schema_version": "v2.4",
   "name_for_human": "Restaurant Inspections",
   "namespace": "DineSafe",
-  "description_for_human": "Toronto restaurant inspection results in Copilot.",
-  "description_for_model": "Use the DineSafe MCP server for Toronto Public Health food premises inspections: find an establishment, read its inspection history, list recent Conditional Pass and Closed results, and summarize infractions. Always call tools instead of guessing; every result is real open data. Cite the inspection date and status, and include the attribution: Contains information licensed under the Open Government Licence – Toronto. Read-only.",
+  "description_for_human": "Toronto restaurant inspection results and Montréal food safety convictions in Copilot.",
+  "description_for_model": "Use the DineSafe MCP server for Toronto Public Health food premises inspections: find an establishment, read its inspection history, list recent Conditional Pass and Closed results, summarize infractions, summarize every location of an operator or chain, check alerts since a date, and look up Ville de Montréal food safety convictions (CC BY 4.0). Always call tools instead of guessing; every result is real open data. Cite the inspection date and status, and include the attribution: Contains information licensed under the Open Government Licence – Toronto. Read-only.",
   "functions": [
     {
       "name": "search",
@@ -33,6 +33,18 @@
     {
       "name": "get_dataset_info",
       "description": "Row, establishment and inspection counts, date range and licence of the loaded DineSafe data."
+    },
+    {
+      "name": "operator_summary",
+      "description": "Pro preview (free during preview): every Toronto location matching an operator or chain name, with latest status, Conditional Pass and Closed results, infractions and a connector-computed risk ranking."
+    },
+    {
+      "name": "inspection_alerts",
+      "description": "Pro preview (free during preview): new Conditional Pass or Closed results since a date for a watchlist of establishment ids, a name, a postal prefix or all of Toronto."
+    },
+    {
+      "name": "montreal_food_convictions",
+      "description": "Pro preview (free during preview): Ville de Montréal food safety convictions (court judgments and fines), by name, street, judgment date or category. Convictions only, not inspection results."
     }
   ],
   "runtimes": [
@@ -54,7 +66,10 @@
         "get_inspection_history",
         "list_recent_enforcement",
         "summarize_infractions",
-        "get_dataset_info"
+        "get_dataset_info",
+        "operator_summary",
+        "inspection_alerts",
+        "montreal_food_convictions"
       ]
     }
   ]

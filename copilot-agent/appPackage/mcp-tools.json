@@ -5,6 +5,7 @@
       "title": "Search DineSafe",
       "description": "Search Toronto DineSafe food premises by name, street address or postal code. Returns ids, titles and urls; pass an id to fetch for the full inspection document. Real Toronto Public Health open data.",
       "annotations": {
+        "title": "Search DineSafe",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -28,6 +29,7 @@
       "title": "Fetch inspection document",
       "description": "Fetch the full DineSafe document for one establishment id returned by search: address, latest status, every inspection on record with infractions, severity, outcomes and fines.",
       "annotations": {
+        "title": "Fetch inspection document",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -51,6 +53,7 @@
       "title": "Search establishments",
       "description": "Find Toronto food premises in DineSafe by name, address or postal code, optionally filtered by latest inspection status (Pass, Conditional Pass, Closed) or postal prefix such as M5V. Returns establishment ids, address, latest status and date.",
       "annotations": {
+        "title": "Search establishments",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -90,6 +93,7 @@
       "title": "Get inspection history",
       "description": "Every DineSafe inspection on record for one establishment id, newest first: date, status, infractions with severity and category, court outcome and amount fined.",
       "annotations": {
+        "title": "Get inspection history",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -119,6 +123,7 @@
       "title": "List recent Conditional Pass and Closed",
       "description": "Inspections that ended in Conditional Pass or Closed within a date window, newest first. Defaults to the 30 days ending on the latest inspection date in the data.",
       "annotations": {
+        "title": "List recent Conditional Pass and Closed",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -165,6 +170,7 @@
       "title": "Summarize infractions",
       "description": "Count DineSafe infractions by severity, category and specific infraction, with fines, for one establishment id, establishments matching a query (e.g. a chain name or street), or citywide. Optional date window and severity filter.",
       "annotations": {
+        "title": "Summarize infractions",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -211,6 +217,7 @@
       "title": "Dataset info",
       "description": "Row, establishment and inspection counts, date range and licence of the loaded DineSafe data.",
       "annotations": {
+        "title": "Dataset info",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -219,6 +226,141 @@
       "inputSchema": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "operator_summary",
+      "title": "Operator and chain summary (Pro preview)",
+      "description": "Pro preview (free during preview). Every Toronto DineSafe location whose name matches an operator or chain (for example 'tim hortons'), with each location's latest status, Conditional Pass and Closed results, crucial and significant infractions and fines over a window (default 730 days), ranked by a risk score computed by this connector (not a Toronto Public Health rating). Also counts matching names in the Montréal convictions list.",
+      "annotations": {
+        "title": "Operator and chain summary (Pro preview)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Operator or chain name words, e.g. 'tim hortons' or 'pizza pizza'."
+          },
+          "postal_prefix": {
+            "type": "string",
+            "description": "Optional postal code prefix to narrow the area, e.g. M5V."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 3650,
+            "default": 730,
+            "description": "Window in days, ending on the latest inspection date in the data."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 25,
+            "description": "Ranked locations to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "inspection_alerts",
+      "title": "Inspection alerts since a date (Pro preview)",
+      "description": "Pro preview (free during preview). New Conditional Pass or Closed results on or after a date for a watchlist of establishment ids, establishments matching a name, a postal prefix, or all of Toronto. For a watchlist it also lists each establishment with its alert count. Ask again later for new results; it doesn't send notifications.",
+      "annotations": {
+        "title": "Inspection alerts since a date (Pro preview)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Start date YYYY-MM-DD."
+          },
+          "establishment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "description": "Watchlist of establishment ids from search_establishments."
+          },
+          "query": {
+            "type": "string",
+            "description": "Name words, e.g. a chain name."
+          },
+          "postal_prefix": {
+            "type": "string",
+            "description": "Postal code prefix, e.g. M6J."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Conditional Pass",
+                "Closed"
+              ]
+            },
+            "description": "Default both."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "since"
+        ]
+      }
+    },
+    {
+      "name": "montreal_food_convictions",
+      "title": "Montréal food safety convictions (Pro preview)",
+      "description": "Pro preview (free during preview). Food establishments in Montréal convicted under Quebec food law, from the Ville de Montréal open data list of offenders (CC BY 4.0): establishment, address, category, offence and judgment dates, fine and the offence description in French. Convictions only, not routine inspection results. Search by name or street words, a judgment date, or a category such as Restaurant.",
+      "annotations": {
+        "title": "Montréal food safety convictions (Pro preview)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Establishment name or street words."
+          },
+          "since": {
+            "type": "string",
+            "description": "Only judgments on or after this date, YYYY-MM-DD."
+          },
+          "category": {
+            "type": "string",
+            "description": "Category as published in French, e.g. Restaurant, Boulangerie, Épicerie."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 25,
+            "description": "Establishments to return."
+          }
+        }
       }
     }
   ]

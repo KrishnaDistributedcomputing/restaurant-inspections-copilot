@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.23/MicrosoftTeams.schema.json",
   "manifestVersion": "1.23",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "${{TEAMS_APP_ID}}",
   "developer": {
     "name": "Krishna Venkataraman",
     "websiteUrl": "${{PUBLISHER_WEBSITE}}",
-    "privacyUrl": "${{PUBLISHER_WEBSITE}}/privacy",
-    "termsOfUseUrl": "${{PUBLISHER_WEBSITE}}/terms"
+    "privacyUrl": "${{PUBLISHER_WEBSITE}}/privacy.html",
+    "termsOfUseUrl": "${{PUBLISHER_WEBSITE}}/terms.html"
   },
   "name": {
     "short": "Restaurant Inspections${{APP_NAME_SUFFIX}}",
@@ -15,7 +15,7 @@
   },
   "description": {
     "short": "Toronto DineSafe inspection results in Copilot.",
-    "full": "Read-only Copilot agent over Toronto Public Health DineSafe open data. Search food premises, read inspection history with infractions and fines, list recent Conditional Pass and Closed results, and summarize infractions by chain, street or citywide. Contains information licensed under the Open Government Licence – Toronto."
+    "full": "Read-only Copilot agent over Toronto Public Health DineSafe open data. Search food premises, read inspection history with infractions and fines, list recent Conditional Pass and Closed results, and summarize infractions by chain, street or citywide. Pro preview, free during preview: operator and chain summaries with a risk ranking, alerts since a date, and Ville de Montréal food safety convictions. Contains information licensed under the Open Government Licence – Toronto. Montréal data: Ville de Montréal, CC BY 4.0."
   },
   "icons": {
     "color": "color.png",

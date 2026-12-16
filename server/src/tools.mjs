@@ -1,4 +1,5 @@
 // MCP tool definitions. Every tool is read-only (readOnlyHint: true) and only reads the loaded DineSafe data.
+import { operatorSummary, inspectionAlerts, montrealConvictions } from "./preview.mjs";
 import { searchEstablishments, getInspectionHistory, listRecentEnforcement, summarizeInfractions, getStats, findEstablishment, ATTRIBUTION, SOURCE } from "./data.mjs";
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -109,8 +110,60 @@ export const TOOLS = [
     annotations: RO,
     inputSchema: { type: "object", properties: {} },
     handler: (store) => getStats(store)
+  },
+  {
+    name: "operator_summary",
+    title: "Operator and chain summary (Pro preview)",
+    description: "Pro preview (free during preview). Every Toronto DineSafe location whose name matches an operator or chain (for example 'tim hortons'), with each location's latest status, Conditional Pass and Closed results, crucial and significant infractions and fines over a window (default 730 days), ranked by a risk score computed by this connector (not a Toronto Public Health rating). Also counts matching names in the Montréal convictions list.",
+    annotations: RO,
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Operator or chain name words, e.g. 'tim hortons' or 'pizza pizza'." },
+        postal_prefix: { type: "string", description: "Optional postal code prefix to narrow the area, e.g. M5V." },
+        days: { type: "integer", minimum: 30, maximum: 3650, default: 730, description: "Window in days, ending on the latest inspection date in the data." },
+        limit: { type: "integer", minimum: 1, maximum: 200, default: 25, description: "Ranked locations to return." }
+      },
+      required: ["query"]
+    },
+    handler: (store, a) => operatorSummary(store, a)
+  },
+  {
+    name: "inspection_alerts",
+    title: "Inspection alerts since a date (Pro preview)",
+    description: "Pro preview (free during preview). New Conditional Pass or Closed results on or after a date for a watchlist of establishment ids, establishments matching a name, a postal prefix, or all of Toronto. For a watchlist it also lists each establishment with its alert count. Ask again later for new results; it doesn't send notifications.",
+    annotations: RO,
+    inputSchema: {
+      type: "object",
+      properties: {
+        since: { type: "string", description: "Start date YYYY-MM-DD." },
+        establishment_ids: { type: "array", items: { type: "string" }, maxItems: 100, description: "Watchlist of establishment ids from search_establishments." },
+        query: { type: "string", description: "Name words, e.g. a chain name." },
+        postal_prefix: { type: "string", description: "Postal code prefix, e.g. M6J." },
+        statuses: { type: "array", items: { type: "string", enum: ["Conditional Pass", "Closed"] }, description: "Default both." },
+        limit: { type: "integer", minimum: 1, maximum: 200, default: 50 }
+      },
+      required: ["since"]
+    },
+    handler: (store, a) => inspectionAlerts(store, a)
+  },
+  {
+    name: "montreal_food_convictions",
+    title: "Montréal food safety convictions (Pro preview)",
+    description: "Pro preview (free during preview). Food establishments in Montréal convicted under Quebec food law, from the Ville de Montréal open data list of offenders (CC BY 4.0): establishment, address, category, offence and judgment dates, fine and the offence description in French. Convictions only, not routine inspection results. Search by name or street words, a judgment date, or a category such as Restaurant.",
+    annotations: RO,
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Establishment name or street words." },
+        since: { type: "string", description: "Only judgments on or after this date, YYYY-MM-DD." },
+        category: { type: "string", description: "Category as published in French, e.g. Restaurant, Boulangerie, Épicerie." },
+        limit: { type: "integer", minimum: 1, maximum: 200, default: 25, description: "Establishments to return." }
+      }
+    },
+    handler: (store, a) => montrealConvictions(store, a)
   }
-];
+].map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations } }));
 
 export function publicTools() {
   return TOOLS.map(({ handler, ...t }) => t);

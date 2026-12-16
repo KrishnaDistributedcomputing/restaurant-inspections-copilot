@@ -4,6 +4,7 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { csvToObjects } from "./csv.mjs";
+import { loadMontreal } from "./preview.mjs";
 
 export const ATTRIBUTION = "Contains information licensed under the Open Government Licence \u2013 Toronto.";
 export const SOURCE = {
@@ -99,6 +100,7 @@ export function loadStore(csvPath = process.env.DINESAFE_CSV || DEFAULT_CSV) {
   const t0 = Date.now();
   const { records } = csvToObjects(readFileSync(csvPath, "utf8"));
   const store = buildStore(records, { csvPath, fileModified: statSync(csvPath).mtime.toISOString() });
+  store.montreal = loadMontreal(); // optional Montréal convictions file (Pro preview)
   store.loadMs = Date.now() - t0;
   return store;
 }
@@ -153,7 +155,8 @@ export function getStats(store) {
     latest_inspection_date: store.maxDate,
     file_modified: store.fileModified || null,
     loaded_at: store.loadedAt,
-    source: SOURCE
+    source: SOURCE,
+    montreal_convictions: store.montreal ? { rows: store.montreal.rows.length, latest_judgment_date: store.montreal.latestJudgment, source: "Ville de Montréal, Inspections des aliments et contrevenants (CC BY 4.0)" } : null
   };
 }
 

@@ -22,3 +22,17 @@ await mkdir(dirname(out), { recursive: true });
 await writeFile(out + ".tmp", text, "utf8");
 await rename(out + ".tmp", out);
 console.log("Saved " + (text.length / 1e6).toFixed(1) + " MB, " + (text.split("\n").length - 1) + " lines to " + out);
+
+// Montréal food safety convictions (Ville de Montréal, CC BY 4.0), used by montreal_food_convictions.
+const MTL = "https://donnees.montreal.ca/dataset/05a9e718-6810-4e73-8bb9-5955efeb91a0/resource/7f939a08-be8a-45e1-b208-d8744dca8fc6/download/violations.csv";
+const mtlOut = join(dirname(out), "montreal-violations.csv");
+try {
+  // The portal refuses some default clients, so send an ordinary browser-style user agent.
+  const r = await fetch(MTL, { headers: { "user-agent": "Mozilla/5.0 (compatible; restaurant-inspections-copilot open data download)" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const t = await r.text();
+  if (!t.slice(0, 200).includes("id_poursuite")) throw new Error("Unexpected file format");
+  await writeFile(mtlOut + ".tmp", t, "utf8");
+  await rename(mtlOut + ".tmp", mtlOut);
+  console.log("Saved Montréal convictions: " + (t.split("\n").length - 1) + " lines to " + mtlOut);
+} catch (e) { console.warn("Montréal convictions download failed (the Montréal tool will be unavailable): " + e.message); }

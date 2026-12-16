@@ -14,8 +14,8 @@ Prerequisites: Node.js 20 or newer (tested on Node 26), PowerShell.
 
 ```powershell
 cd C:\Users\kvenk\Developer\restaurant-inspections-copilot\server
-npm run fetch-data      # downloads the latest dinesafe.csv (~50 MB) into server\data
-npm test                # 9 tests: unit tests, plus integration tests on the real CSV
+npm run fetch-data      # downloads the latest dinesafe.csv (~50 MB) and the Montréal convictions file (~4 MB) into server\data
+npm test                # 13 tests: unit tests, plus integration tests on the real CSV and the Montréal file
 npm start               # http://localhost:3102  (MCP at http://localhost:3102/mcp)
 ```
 
@@ -57,6 +57,37 @@ All tools are read-only (`readOnlyHint: true`, `destructiveHint: false`, `openWo
 | `list_recent_enforcement` | Conditional Pass and Closed inspections in a date window (by default, the 30 days ending on the latest data date) |
 | `summarize_infractions` | Counts by severity, category and infraction, plus fines, for one establishment, a query, or citywide |
 | `get_dataset_info` | Row counts, date range, licence |
+| `operator_summary` | **Pro preview (free during preview).** Every location whose name matches an operator or chain, with latest status, Conditional Pass and Closed counts, infractions and fines over a window, ranked by a risk score computed by this connector |
+| `inspection_alerts` | **Pro preview (free during preview).** New Conditional Pass or Closed results since a date, for a watchlist of establishment ids, a name, a postal prefix or all of Toronto |
+| `montreal_food_convictions` | **Pro preview (free during preview).** Ville de Montréal food safety convictions (court judgments with fines) by name, street, judgment date or category |
+
+Every tool has a human-readable `title` (also in `annotations.title`) and `annotations.readOnlyHint: true`.
+
+### Pro preview tools
+
+The three Pro preview tools are free during the preview. There is no paid plan, billing or sign-in.
+
+- **Operator summary** groups locations by name match, not by legal owner, because DineSafe doesn't publish owners. The risk score is 5 per Closed inspection, 3 per Conditional Pass, 2 per crucial and 1 per significant infraction in the window (default 730 days). It is not a Toronto Public Health rating.
+- **Alerts** are answered on request, up to the latest inspection in the loaded file. The connector doesn't send notifications.
+- **Montréal** uses the Ville de Montréal [Inspections des aliments et contrevenants](https://donnees.montreal.ca/dataset/inspection-aliments-contrevenants) offenders file (CC BY 4.0, updated monthly). It lists convictions only, not routine inspection results, so a place with no conviction hasn't necessarily passed an inspection. Descriptions are in French. Owner names in the file are left out.
+
+Example questions: "Summarize every Tim Hortons location in Toronto and rank them by risk", "Any new Conditional Pass or Closed results in M6J since 2026-11-01?", "Which Montréal restaurants were convicted of food safety offences since 2026-11-01?"
+
+### Other cities
+
+Checked in December 2026 for clean, open, reusable inspection result data:
+
+| City or region | Result |
+|---|---|
+| Montréal | Added: convictions file, CC BY 4.0. Routine inspection results aren't published. |
+| Ottawa | Results only in a web app (Ottawa Public Health); no bulk open data file |
+| Hamilton | Only yearly inspection completion percentages |
+| Edmonton | Alberta Health Services facility list, not updated since 2019, no results |
+| York Region (YorkSafe) | Web app only, not open data |
+| Durham Region | No licence that allows reuse |
+| Vancouver (Vancouver Coastal Health) | Portal only |
+| Winnipeg | Closures and convictions only |
+| Waterloo Region | Facility list only |
 
 Example:
 
@@ -72,6 +103,10 @@ Other endpoints: `GET /healthz` and `GET /api/stats`.
 Each CSV row is one infraction, or one "no infractions" line, from an inspection. Rows are grouped by establishment (`estId`), and an inspection is one establishment on one inspection date. Severities are C - Crucial, S - Significant, M - Minor, and NA. Statuses are Pass, Conditional Pass and Closed. Closures are rare: about 90 in the roughly 3 years of data. The `None` placeholder is removed from addresses.
 
 Source: [DineSafe on Toronto Open Data](https://open.toronto.ca/dataset/dinesafe/), licensed under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-license/). The City updates it daily, so run `refresh-data.ps1` and then restart the server.
+
+## Add it to a tenant without a gallery listing
+
+Microsoft documents a way for a tenant admin (Global Administrator or AI Administrator) to add any MCP server as a **custom federated connector**: Microsoft 365 admin center → Copilot → Connectors → Gallery → Create a new connector → Connect to MCP server, with a display name, a description and the base URL. **No Auth** is one of the three supported authentication methods, which fits this read-only open data endpoint. This hasn't been tested in a tenant yet. Source: [Set up custom federated connectors](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/set-up-custom-federated-connectors) (Microsoft Learn).
 
 ## Copilot agent and gallery
 
