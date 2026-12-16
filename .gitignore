@@ -1,0 +1,6 @@
+node_modules/
+server/data/*.csv
+server/data/*.tmp
+server/*.log
+copilot-agent/build/
+copilot-agent/env/.env.local

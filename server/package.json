@@ -1,0 +1,19 @@
+{
+  "name": "restaurant-inspections-copilot-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Toronto DineSafe restaurant inspections: read-only MCP server and browser demo for Microsoft 365 Copilot",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "start:stdio": "node src/stdio.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "fetch-data": "node scripts/fetch-data.mjs",
+    "sync-tools": "node scripts/sync-tools.mjs",
+    "make-icons": "node scripts/make-icons.mjs"
+  },
+  "license": "MIT"
+}

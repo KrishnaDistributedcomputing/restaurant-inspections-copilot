@@ -1,0 +1,114 @@
+{
+  "_comment": "DRAFT metadata for a Microsoft 365 Copilot partner connector listing (MCP server packaged as an agent via Partner Center). Field names mirror the Partner Center form; this is not a Microsoft schema. Verify against the live form before submitting.",
+  "status": "draft - needs a public HTTPS endpoint, privacy policy, support contact and a linked SaaS offer before submission",
+  "displayName": "Restaurant Inspections (Toronto DineSafe)",
+  "publisher": "Krishna Venkataraman",
+  "shortDescription": "Toronto restaurant inspection results, closures and infractions in Copilot.",
+  "longDescription": "Bring Toronto Public Health DineSafe inspection records into Microsoft 365 Copilot. Search about 21,000 food premises, read every inspection on record with infractions, severity, court outcomes and fines, list recent Conditional Pass and Closed results, and summarize infractions by chain, street or citywide. Useful for food distributors, franchise operators, commercial landlords, insurers, food-safety consultants and journalists. Read-only. Contains information licensed under the Open Government Licence – Toronto. Not affiliated with or endorsed by the City of Toronto.",
+  "searchSynonyms": [
+    "restaurant inspection",
+    "DineSafe",
+    "health inspection",
+    "food safety",
+    "Toronto Public Health",
+    "conditional pass",
+    "restaurant closure",
+    "food premises",
+    "health violations",
+    "franchise compliance"
+  ],
+  "categories": [
+    "Data and analytics",
+    "Risk and compliance",
+    "Government"
+  ],
+  "logos": {
+    "color": {
+      "file": "logos/color-192.png",
+      "size": "192x192"
+    },
+    "outline": {
+      "file": "logos/outline-32.png",
+      "size": "32x32",
+      "note": "white glyph on transparent background"
+    }
+  },
+  "links": {
+    "documentation": "<to be published>",
+    "privacy": "<to be published>",
+    "support": "<to be published>",
+    "termsOfUse": "<to be published>"
+  },
+  "mcpServer": {
+    "url": "<https://your-host>/mcp",
+    "transport": "Streamable HTTP (JSON responses)",
+    "public": true,
+    "galleryTools": [
+      {
+        "name": "search",
+        "title": "Search DineSafe",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "fetch",
+        "title": "Fetch inspection document",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "search_establishments",
+        "title": "Search establishments",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "get_inspection_history",
+        "title": "Get inspection history",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "list_recent_enforcement",
+        "title": "List recent Conditional Pass and Closed",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "summarize_infractions",
+        "title": "Summarize infractions",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "get_dataset_info",
+        "title": "Dataset info",
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ]
+  },
+  "authentication": {
+    "type": "None for the free tier; add OAuth 2.0 (Entra ID) or API key per tenant for paid tiers"
+  },
+  "dataSource": {
+    "name": "DineSafe, Toronto Public Health",
+    "url": "https://open.toronto.ca/dataset/dinesafe/",
+    "licence": "Open Government Licence – Toronto",
+    "attribution": "Contains information licensed under the Open Government Licence – Toronto.",
+    "refresh": "Daily download from the City of Toronto CKAN portal",
+    "personalData": "Phone numbers in the source are dropped at load time and never returned"
+  },
+  "pricingIdea": {
+    "free": "Search and latest status",
+    "pro": "Full history, enforcement lists, infraction summaries, saved watchlists (per user per month via linked SaaS offer)"
+  },
+  "samplePrompts": "sample-prompts.md"
+}

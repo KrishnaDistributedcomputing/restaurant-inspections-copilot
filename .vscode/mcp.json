@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "dinesafe-http": {
+      "type": "http",
+      "url": "http://localhost:3102/mcp"
+    },
+    "dinesafe-stdio": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/server/src/stdio.mjs"
+      ]
+    }
+  }
+}

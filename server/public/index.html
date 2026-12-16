@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Inspections for Microsoft 365 Copilot – Toronto DineSafe</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/icon.png" alt="" width="36" height="36"><div><h1>Restaurant Inspections</h1><p>Toronto DineSafe data for Microsoft 365 Copilot · live demo over the same MCP tools Copilot calls</p></div></div>
+  <div id="stats" class="stats">Loading data…</div>
+</header>
+<nav>
+  <button data-tab="search" class="active">Search establishments</button>
+  <button data-tab="enforcement">Recent Conditional Pass &amp; Closed</button>
+  <button data-tab="summary">Infraction summary</button>
+  <button data-tab="ask">Try a Copilot prompt</button>
+</nav>
+<main>
+  <section id="tab-search" class="tab active">
+    <form id="f-search" class="row">
+      <input id="q" placeholder="Name, street or postal code, e.g. sushi queen st w" autofocus>
+      <select id="q-status"><option value="">Any latest status</option><option>Pass</option><option>Conditional Pass</option><option>Closed</option></select>
+      <input id="q-postal" placeholder="Postal prefix (M5V)" size="10">
+      <button>Search</button>
+    </form>
+    <div id="search-out"></div>
+  </section>
+  <section id="tab-enforcement" class="tab">
+    <form id="f-enf" class="row">
+      <select id="e-status"><option value="both">Conditional Pass and Closed</option><option>Conditional Pass</option><option>Closed</option></select>
+      <label>Last <input id="e-days" type="number" value="30" min="1" max="3650" style="width:5em"> days of data</label>
+      <button>List</button>
+    </form>
+    <div id="enf-out"></div>
+  </section>
+  <section id="tab-summary" class="tab">
+    <form id="f-sum" class="row">
+      <input id="s-q" placeholder="Scope: chain or street (blank = citywide), e.g. tim hortons">
+      <input id="s-since" type="date"><input id="s-until" type="date">
+      <select id="s-sev"><option value="">All severities</option><option>C - Crucial</option><option>S - Significant</option><option>M - Minor</option><option>NA</option></select>
+      <button>Summarize</button>
+    </form>
+    <div id="sum-out"></div>
+  </section>
+  <section id="tab-ask" class="tab">
+    <p class="muted">Pick a prompt. The demo routes it to the MCP tool Copilot would call and shows the real result.</p>
+    <div id="prompts" class="prompts"></div>
+    <div id="ask-out"></div>
+  </section>
+  <aside id="detail" class="detail hidden"></aside>
+  <details class="rpc"><summary>Last MCP call (JSON-RPC to /mcp)</summary><pre id="rpc-log">none yet</pre></details>
+</main>
+<footer>
+  Source: <a href="https://open.toronto.ca/dataset/dinesafe/" target="_blank" rel="noopener">DineSafe, Toronto Public Health</a>.
+  Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/" target="_blank" rel="noopener">Open Government Licence – Toronto</a>.
+  Not affiliated with or endorsed by the City of Toronto. Read-only.
+</footer>
+<script src="/app.js"><\/script>
+</body>
+</html>

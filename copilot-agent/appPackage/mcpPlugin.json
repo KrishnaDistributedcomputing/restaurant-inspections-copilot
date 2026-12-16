@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "Restaurant Inspections",
+  "namespace": "DineSafe",
+  "description_for_human": "Toronto restaurant inspection results in Copilot.",
+  "description_for_model": "Use the DineSafe MCP server for Toronto Public Health food premises inspections: find an establishment, read its inspection history, list recent Conditional Pass and Closed results, and summarize infractions. Always call tools instead of guessing; every result is real open data. Cite the inspection date and status, and include the attribution: Contains information licensed under the Open Government Licence – Toronto. Read-only.",
+  "functions": [
+    {
+      "name": "search",
+      "description": "Search Toronto DineSafe food premises by name, street address or postal code. Returns ids, titles and urls; pass an id to fetch for the full inspection document. Real Toronto Public Health open data."
+    },
+    {
+      "name": "fetch",
+      "description": "Fetch the full DineSafe document for one establishment id returned by search: address, latest status, every inspection on record with infractions, severity, outcomes and fines."
+    },
+    {
+      "name": "search_establishments",
+      "description": "Find Toronto food premises in DineSafe by name, address or postal code, optionally filtered by latest inspection status (Pass, Conditional Pass, Closed) or postal prefix such as M5V. Returns establishment ids, address, latest status and date."
+    },
+    {
+      "name": "get_inspection_history",
+      "description": "Every DineSafe inspection on record for one establishment id, newest first: date, status, infractions with severity and category, court outcome and amount fined."
+    },
+    {
+      "name": "list_recent_enforcement",
+      "description": "Inspections that ended in Conditional Pass or Closed within a date window, newest first. Defaults to the 30 days ending on the latest inspection date in the data."
+    },
+    {
+      "name": "summarize_infractions",
+      "description": "Count DineSafe infractions by severity, category and specific infraction, with fines, for one establishment id, establishments matching a query (e.g. a chain name or street), or citywide. Optional date window and severity filter."
+    },
+    {
+      "name": "get_dataset_info",
+      "description": "Row, establishment and inspection counts, date range and licence of the loaded DineSafe data."
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": {
+        "type": "None"
+      },
+      "spec": {
+        "url": "${{MCP_BASE_URL}}/mcp",
+        "mcp_tool_description": {
+          "file": "mcp-tools.json"
+        }
+      },
+      "run_for_functions": [
+        "search",
+        "fetch",
+        "search_establishments",
+        "get_inspection_history",
+        "list_recent_enforcement",
+        "summarize_infractions",
+        "get_dataset_info"
+      ]
+    }
+  ]
+}
