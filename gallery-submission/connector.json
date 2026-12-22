@@ -40,7 +40,7 @@
     "termsOfUse": "<to be published>"
   },
   "mcpServer": {
-    "url": "<https://your-host>/mcp",
+    "url": "https://restaurant-inspections-mcp-kvenk.azurewebsites.net/mcp",
     "transport": "Streamable HTTP (JSON responses)",
     "public": true,
     "galleryTools": [
